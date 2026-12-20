@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Итоги года — Christmas Memories</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Nunito:wght@400;600;700;800;900&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Nunito', sans-serif; background: #0d1f17; color: #fff; overflow: hidden; }
+
+  .slide {
+    width: 100vw; height: 100vh;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+  .slide.active { display: flex; }
+
+  .theme-green { background: radial-gradient(circle at 20% 20%, #1a3a2a 0%, #0d1f17 70%); }
+  .theme-bordo { background: radial-gradient(circle at 80% 30%, #5a1a2a 0%, #2a0a12 70%); }
+  .theme-mix   { background: linear-gradient(135deg, #0d1f17 0%, #3a0f1a 100%); }
+  .theme-red   { background: radial-gradient(circle at 50% 30%, #6a1a1a 0%, #2a0a0a 70%); }
+
+  /* Снежинки */
+  .snow { position: absolute; pointer-events: none; opacity: 0.35; animation: snowFall linear infinite; }
+  @keyframes snowFall {
+    0% { transform: translateY(-40px) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.5; }
+    100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* Звёзды */
+  .star { position: absolute; pointer-events: none; animation: twinkle 2.4s ease-in-out infinite; }
+  @keyframes twinkle {
+    0%, 100% { transform: scale(.7) rotate(0deg); opacity: .4; }
+    50% { transform: scale(1.15) rotate(20deg); opacity: 1; }
+  }
+
+  /* Гирлянда */
+  .garland {
+    position: absolute; top: 0; left: 0; width: 100%; height: 80px;
+    pointer-events: none; z-index: 5;
+  }
+  .garland svg { width: 100%; height: 100%; }
+  .garland .bulb { animation: bulbGlow 1.6s ease-in-out infinite; }
+  .garland .bulb:nth-child(1){ animation-delay: 0s; }
+  .garland .bulb:nth-child(2){ animation-delay: .2s; }
+  .garland .bulb:nth-child(3){ animation-delay: .4s; }
+  .garland .bulb:nth-child(4){ animation-delay: .6s; }
+  .garland .bulb:nth-child(5){ animation-delay: .8s; }
+  .garland .bulb:nth-child(6){ animation-delay: 1s; }
+  .garland .bulb:nth-child(7){ animation-delay: 1.2s; }
+  .garland .bulb:nth-child(8){ animation-delay: 1.4s; }
+  @keyframes bulbGlow {
+    0%, 100% { opacity: .5; filter: drop-shadow(0 0 2px #d4af37); }
+    50% { opacity: 1; filter: drop-shadow(0 0 8px #d4af37); }
+  }
+
+  /* Заголовки */
+  .slide h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 4rem; font-weight: 900;
+    text-align: center; line-height: 1.05; margin-bottom: 10px;
+    background: linear-gradient(135deg, #f5e6c8, #d4af37, #f5e6c8);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 4px 14px rgba(212,175,55,0.25));
+    animation: popIn .7s cubic-bezier(.34,1.56,.64,1);
+  }
+  .slide h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.6rem; font-weight: 900;
+    text-align: center; margin-bottom: 24px;
+    color: #f5e6c8; letter-spacing: 0.5px;
+    animation: popIn .7s cubic-bezier(.34,1.56,.64,1);
+  }
+  .slide h2 span { color: #d4af37; font-style: italic; }
+  @keyframes popIn {
+    0% { transform: scale(.8); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .subtitle {
+    font-size: 1.15rem; font-weight: 600; color: #c8b89a;
+    text-align: center; margin-bottom: 30px;
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+
+  /* Сетка */
+  .grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 18px; width: 100%; max-width: 1120px;
+  }
+  .tile {
+    background: rgba(245, 230, 200, 0.06);
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    border-radius: 18px; padding: 22px 24px;
+    position: relative; overflow: hidden;
+    backdrop-filter: blur(4px);
+    animation: tileIn .55s cubic-bezier(.34,1.56,.64,1) both;
+    transition: transform .2s, border-color .2s;
+  }
+  .tile:nth-child(1){ animation-delay: .05s; }
+  .tile:nth-child(2){ animation-delay: .15s; }
+  .tile:nth-child(3){ animation-delay: .25s; }
+  .tile:nth-child(4){ animation-delay: .35s; }
+  @keyframes tileIn {
+    0% { transform: translateY(28px) scale(.96); opacity: 0; }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+  }
+  .tile:hover { transform: translateY(-5px); border-color: rgba(212,175,55,0.6); }
+  .tile .corner {
+    position: absolute; top: -20px; right: -20px;
+    width: 80px; height: 80px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(212,175,55,0.3), transparent 70%);
+    pointer-events: none;
+  }
+
+  .tile .icon {
+    width: 52px; height: 52px; display: block; margin-bottom: 10px;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+    animation: floatIcon 3s ease-in-out infinite;
+  }
+  .tile:nth-child(2n) .icon { animation-delay: .5s; }
+  @keyframes floatIcon {
+    0%, 100% { transform: translateY(0) rotate(-4deg); }
+    50% { transform: translateY(-8px) rotate(4deg); }
+  }
+  .tile .big {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem; font-weight: 900; line-height: 1;
+    margin-bottom: 6px; color: #d4af37;
+    text-shadow: 0 4px 16px rgba(212,175,55,0.25);
+    animation: pulseNum 2s ease-in-out infinite;
+  }
+  @keyframes pulseNum {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+  .tile .label {
+    font-size: 0.75rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 1.2px;
+    color: #b8a888; margin-bottom: 6px;
+  }
+  .tile .quote {
+    font-size: 1rem; font-style: italic; line-height: 1.45;
+    color: #f0e4c8; margin-bottom: 6px;
+  }
+  .tile .author {
+    font-size: 0.78rem; font-weight: 800; color: #d4af37;
+    text-align: right; text-transform: uppercase; letter-spacing: 0.6px;
+  }
+
+  /* Титул */
+  .title-slide .big-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 10rem; font-weight: 900; line-height: 1;
+    background: linear-gradient(135deg, #f5e6c8, #d4af37, #f5e6c8);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 6px 20px rgba(212,175,55,0.3));
+    animation: floatNum 3.5s ease-in-out infinite;
+  }
+  @keyframes floatNum {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-14px) scale(1.04); }
+  }
+  .title-slide .big-label {
+    font-size: 1.25rem; font-weight: 700; color: #c8b89a;
+    margin-top: 10px; max-width: 640px; text-align: center; letter-spacing: 1px;
+  }
+
+  /* Персонажи по углам */
+  .character {
+    position: absolute;
+    filter: drop-shadow(0 8px 20px rgba(0,0,0,0.4));
+    animation: floatChar 4.5s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .char-1 { top: 8%; left: 6%; width: 100px; height: 100px; }
+  .char-2 { top: 12%; right: 7%; width: 90px; height: 90px; animation-delay: 1s; }
+  .char-3 { bottom: 10%; left: 8%; width: 85px; height: 85px; animation-delay: 2s; }
+  .char-4 { bottom: 12%; right: 8%; width: 95px; height: 95px; animation-delay: 1.5s; }
+  @keyframes floatChar {
+    0%, 100% { transform: translateY(0) rotate(-6deg); }
+    50% { transform: translateY(-18px) rotate(6deg); }
+  }
+
+  /* Лента */
+  .ribbon {
+    position: absolute; top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 160px; height: 40px;
+    background: linear-gradient(135deg, #8b1a2a, #d4af37);
+    clip-path: polygon(0 0, 100% 0, 100% 70%, 50% 100%, 0 70%);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    animation: ribbonWave 3s ease-in-out infinite;
+    z-index: 6;
+  }
+  @keyframes ribbonWave {
+    0%, 100% { transform: translateX(-50%) rotate(-2deg); }
+    50% { transform: translateX(-50%) rotate(2deg); }
+  }
+
+  /* GIF-котик (SVG-анимация) */
+  .gif-cat {
+    position: absolute;
+    bottom: 6%; right: 8%;
+    width: 110px; height: 110px;
+    filter: drop-shadow(0 8px 20px rgba(0,0,0,0.4));
+    pointer-events: none;
+    z-index: 4;
+  }
+  .gif-cat .paw {
+    transform-origin: 70px 55px;
+    animation: wave 1.2s ease-in-out infinite;
+  }
+  @keyframes wave {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(-25deg); }
+  }
+  .gif-cat .eye {
+    animation: blink 3.5s infinite;
+  }
+  @keyframes blink {
+    0%, 90%, 100% { transform: scaleY(1); }
+    95% { transform: scaleY(0.1); }
+  }
+  .gif-cat .tail {
+    transform-origin: 20px 80px;
+    animation: tailWag 1.8s ease-in-out infinite;
+  }
+  @keyframes tailWag {
+    0%, 100% { transform: rotate(-10deg); }
+    50% { transform: rotate(15deg); }
+  }
+
+  /* Навигация */
+  .nav {
+    position: fixed; bottom: 22px; left: 50%;
+    transform: translateX(-50%); display: flex; gap: 12px; z-index: 100;
+  }
+  .nav button {
+    background: rgba(245,230,200,0.9); border: none; color: #0d1f17;
+    padding: 10px 24px; border-radius: 999px; cursor: pointer;
+    font-family: inherit; font-weight: 900; font-size: 0.95rem;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+    transition: transform .15s, background .15s;
+  }
+  .nav button:hover { transform: translateY(-3px); background: #d4af37; color: #fff; }
+
+  .counter {
+    position: fixed; top: 18px; right: 26px;
+    font-size: 0.9rem; font-weight: 800; color: #d4af37; z-index: 100;
+    background: rgba(0,0,0,0.4); padding: 6px 14px; border-radius: 999px;
+  }
+  .print-btn {
+    position: fixed; top: 18px; left: 26px;
+    background: linear-gradient(135deg, #d4af37, #8b1a2a);
+    color: #fff; border: none; padding: 10px 22px; border-radius: 999px;
+    font-family: inherit; font-weight: 800; cursor: pointer; z-index: 100;
+    box-shadow: 0 6px 18px rgba(139,26,42,0.4);
+    transition: transform .15s;
+  }
+  .print-btn:hover { transform: translateY(-2px); }
+
+  .format-btn {
+    position: fixed; top: 18px; right: 26px;
+    background: rgba(245,230,200,0.9); color: #0d1f17;
+    border: none; padding: 10px 22px; border-radius: 999px;
+    font-family: inherit; font-weight: 800; cursor: pointer; z-index: 100;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+    transition: transform .15s;
+  }
+  .format-btn:hover { transform: translateY(-2px); background: #d4af37; color: #fff; }
+
+  /* Вертикальный формат (сторис) */
+  body.stories .slide {
+    padding: 60px 30px;
+    justify-content: flex-start;
+    padding-top: 120px;
+  }
+  body.stories .slide h1 { font-size: 2.8rem; }
+  body.stories .slide h2 { font-size: 1.8rem; margin-bottom: 18px; }
+  body.stories .subtitle { font-size: 0.9rem; margin-bottom: 20px; }
+  body.stories .title-slide .big-number { font-size: 7rem; }
+  body.stories .title-slide .big-label { font-size: 1rem; }
+  body.stories .grid { grid-template-columns: 1fr; gap: 12px; max-width: 420px; }
+  body.stories .tile { padding: 16px 18px; }
+  body.stories .tile .icon { width: 40px; height: 40px; }
+  body.stories .tile .big { font-size: 2.2rem; }
+  body.stories .tile .quote { font-size: 0.88rem; }
+  body.stories .tile .author { font-size: 0.7rem; }
+  body.stories .character { width: 60px; height: 60px; }
+  body.stories .char-1 { top: 4%; left: 4%; }
+  body.stories .char-2 { top: 6%; right: 4%; }
+  body.stories .char-3 { bottom: 6%; left: 4%; }
+  body.stories .char-4 { bottom: 6%; right: 4%; }
+  body.stories .gif-cat { width: 80px; height: 80px; }
+  body.stories .nav { bottom: 12px; }
+  body.stories .nav button { padding: 8px 16px; font-size: 0.85rem; }
+
+  @media print {
+    body { overflow: visible; }
+    .slide { display: flex !important; page-break-after: always; height: 100vh; }
+    .nav, .counter, .print-btn, .format-btn { display: none !important; }
+    .slide:last-child { page-break-after: auto; }
+    .snow, .star, .character, .ribbon, .garland .bulb, .gif-cat .paw, .gif-cat .eye, .gif-cat .tail { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨 Сохранить PDF</button>
+<button class="format-btn" onclick="toggleFormat()">📱 Альбом / Сторис</button>
+<div class="counter"><span id="current">1</span> / 11</div>
+
+<!-- 1. Титул -->
+<div class="slide active theme-green title-slide">
+  <div class="garland">
+    <svg viewBox="0 0 1000 80" preserveAspectRatio="none">
+      <path d="M0 20 Q250 70 500 20 T1000 20" fill="none" stroke="#2a6a4a" stroke-width="4"/>
+      <circle class="bulb" cx="80" cy="32" r="8" fill="#d4af37"/>
+      <circle class="bulb" cx="200" cy="48" r="8" fill="#8b1a2a"/>
+      <circle class="bulb" cx="320" cy="42" r="8" fill="#d4af37"/>
+      <circle class="bulb" cx="440" cy="30" r="8" fill="#8b1a2a"/>
+      <circle class="bulb" cx="560" cy="30" r="8" fill="#d4af37"/>
+      <circle class="bulb" cx="680" cy="42" r="8" fill="#8b1a2a"/>
+      <circle class="bulb" cx="800" cy="48" r="8" fill="#d4af37"/>
+      <circle class="bulb" cx="920" cy="32" r="8" fill="#8b1a2a"/>
+    </svg>
+  </div>
+  <div class="ribbon"></div>
+  <div class="character char-1"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#f5e6c8"/><ellipse cx="36" cy="42" rx="8" ry="11" fill="#fff"/><ellipse cx="64" cy="42" rx="8" ry="11" fill="#fff"/><circle cx="36" cy="44" r="4" fill="#0d1f17"/><circle cx="64" cy="44" r="4" fill="#0d1f17"/><path d="M40 62 Q50 72 60 62" stroke="#0d1f17" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M22 28 L14 16 M78 28 L86 16" stroke="#0d1f17" stroke-width="4" stroke-linecap="round"/></svg></div>
+  <div class="character char-2"><svg viewBox="0 0 100 100"><path d="M50 90 C22 64 16 42 30 30 C40 22 50 32 50 32 C50 32 60 22 70 30 C84 42 78 64 50 90 Z" fill="#8b1a2a"/><circle cx="38" cy="44" r="5" fill="#fff" opacity=".5"/></svg></div>
+  <div class="character char-3"><svg viewBox="0 0 100 100"><path d="M50 8 L60 38 L92 40 L68 58 L76 88 L50 70 L24 88 L32 58 L8 40 L40 38 Z" fill="#d4af37" stroke="#f5e6c8" stroke-width="3"/><circle cx="44" cy="46" r="3" fill="#0d1f17"/><circle cx="56" cy="46" r="3" fill="#0d1f17"/><path d="M44 58 Q50 63 56 58" stroke="#0d1f17" stroke-width="2" fill="none"/></svg></div>
+  <div class="character char-4"><svg viewBox="0 0 100 100"><path d="M50 10 L70 30 L70 80 Q70 90 60 90 L40 90 Q30 90 30 80 L30 30 Z" fill="#2a6a4a" stroke="#d4af37" stroke-width="2.5"/><path d="M40 50 H60 M40 65 H60 M40 80 H60" stroke="#f5e6c8" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="30" r="5" fill="#f5e6c8"/></svg></div>
+
+  <!-- GIF-котик -->
+  <div class="gif-cat">
+    <svg viewBox="0 0 120 120">
+      <path class="tail" d="M20 80 Q5 60 25 45" stroke="#d4af37" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <circle cx="60" cy="70" r="38" fill="#f5e6c8"/>
+      <path d="M32 42 L40 22 L50 38 Z" fill="#f5e6c8"/>
+      <path d="M88 42 L80 22 L70 38 Z" fill="#f5e6c8"/>
+      <ellipse class="eye" cx="46" cy="64" rx="6" ry="8" fill="#fff"/>
+      <ellipse class="eye" cx="74" cy="64" rx="6" ry="8" fill="#fff"/>
+      <circle cx="46" cy="66" r="3" fill="#0d1f17"/>
+      <circle cx="74" cy="66" r="3" fill="#0d1f17"/>
+      <path d="M54 78 Q60 84 66 78" stroke="#0d1f17" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M60 78 L60 82" stroke="#0d1f17" stroke-width="2"/>
+      <path class="paw" d="M90 55 Q110 45 108 65 Q100 75 90 65" fill="#f5e6c8"/>
+    </svg>
+  </div>
+
+  <h1>Итоги года</h1>
+  <div class="subtitle">Christmas Memories · Telegram · Максим & Карина · 2026</div>
+  <div class="big-number">12</div>
+  <div class="big-label">месяцев переписки, выяснений «где я» и почему опять нет интернета</div>
+</div>
+
+<!-- 2. Милое -->
+<div class="slide theme-bordo">
+  <h2>Самые <span>милые</span> сообщения</h2>
+  <div class="grid">
+    <div class="tile"><div class="corner"></div><svg class="icon" viewBox="0 0 64 64"><path d="M32 56 C10 40 6 24 18 16 C26 10 32 18 32 18 C32 18 38 10 46 16 C58 24 54 40 32 56 Z" fill="#d4af37"/><circle cx="26" cy="30" r="2.5" fill="#fff"/><circle cx="38" cy="30" r="2.5" fill="#fff"/></svg><div class="quote">«Моё любимое солнышко, ты у меня самый большой умничка»</div><div class="author">Карина · 12 января</div></div>
+    <div class="tile"><div class="corner"></div><svg class="icon" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#f5e6c8"/><circle cx="24" cy="28" r="4" fill="#0d1f17"/><circle cx="40" cy="28" r="4" fill="#0d1f17"/><path d="M24 42 Q32 50 40 42" stroke="#0d1f17" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M16 16 L20 22 M48 16 L44 22" stroke="#0d1f17" stroke-width="2.5" stroke-linecap="round"/></svg><div class="quote">«Ты вообще хорошая у меня. На самом деле»</div><div class="author">Максим · 23 октября</div></div>
+    <div class="tile"><div class="corner"></div><svg class="icon" viewBox="0 0 64 64"><path d="M16 20 Q32 8 48 20 L52 40 Q32 52 12 40 Z" fill="#2a6a4a" stroke="#d4af37" stroke-width="2"/><path d="M22 26 Q32 18 42 26" stroke="#f5e6c8" stroke-width="3" fill="none"/></svg><div class="quote">«Когда пойдешь гулять с кнопой, одевайся тепло!!!»</div><div class="author">Максим · 12 января</div></div>
+    <div class="tile"><div class="corner"></div><svg class="icon" viewBox="0 0 64 64"><path d="M32 56 C10 40 6 24 18 16 C26 10 32 18 32 18 C32 18 38 10 46 16 C58 24 54 40 32 56 Z" fill="#8b1a2a"/><path d="M32 56 C54 40 58 24 46 16 C38 10 32 18 32 18 Z" fill="#d4af37" opacity=".6"/></svg><div class="quote">«Люблю тебя ♥️» — «И я тебя люблю ❤️😘❤️😘❤️😘❤️»</div><div class="author">23 октября</div></div>
+  </div>
+</div>
+
+<!-- 3. Смешное -->
+<div class="slide theme-green">
+  <h2>Смешные <span>рекорды</span></h2>
+  <div class="grid">
+    <div class="tile"><div class="corner"></div><svg class="icon" viewBox="0 0 64 64"><rect x="14" y="20" width="36" height="32" rx="8" fill="#f5e6c8" stroke="#d4af37" stroke-width="2.5"/><circle cx="32" cy="36" r="6" fill="#8b1a2a"/><path d="M22 14 L26 20 M42 14 L38 20" stroke="#d4af37" stroke-width="2.5" stroke-linecap="round"/></svg><div class="quote">«Какаю» — ответ на «Ты где?»</div><div class="author">Максим · 3 января</div></div>
+    <div class="tile"><div class="corner"></div><svg class="icon" viewBox="0 0 64 64"><ellipse cx="32" cy="42" rx="20" ry="16" fill="#8b5a2b"/><path d="M12 42 Q32 30 52 42" fill="#a0703a"/><circle cx="24" cy="38" r="4" fill="#fff"/><circle cx="40" cy="38" r="4" fill="#fff"/><circle cx="24" cy="38" r="2" fill="#000"/><circle cx="40" cy="38" r="2" fill="#000"/><path d="M26 48 Q32 52 38 48" stroke="#000" stroke-width="2" fill="none"/><path d="M20 26 L16 18 M44 26 L48 18" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"/></svg><div class="quote">«Ты какашка» / «Я какаю»</div><div class="author">Карина · 7 января</div></div>
+    <div class="tile"><div class="corner"></div><svg class="icon" viewBox="0 0 64 64"><circle cx="32" cy="34" r="18" fill="#f5e6c8"/><circle cx="26" cy="30" r="4" fill="#0d1f17"/><circle cx="38" cy="30" r="4" fill="#0d1f17"/><path d="M26 44 Q32 48 38 44" stroke="#0d1f17" stroke-width="2" fill="none"/><path d="M20 16 Q14 10 10 16 M44 16 Q50 10 54 16" stroke="#d4af37" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg><div class="quote">«И пукаю... Прямо в кровати»</div><div class="author">Карина · 13 января</div></div>
+    <div class="tile"><div class="corner"></div><svg class="icon" viewBox="0 0 64 64"><rect x="16" y="14" width="32" height="40" rx="10" fill="#2a6a4a"/><rect x="22" y="22" width="20" height="12" rx="4" fill="#f5e6c8" opacity=".7"/><circle cx="32" cy="44" r="4" fill="#d4af37"/></svg><div class="quote">«Пойду в туалет. Писать жёстко»</div><div class="author">Карина · 22 октября</div></div>
+  </div>
+</div>
+
+<!-- 4. Грустное -->
+<div class="slide theme-bordo">
+  <h2>Грустные <span>итоги</span></h2>
+  <div class="grid">
+    <div class="tile"><div class="corner"></div><svg class="icon" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#f5e6c8"/><circle cx="24" cy="28" r="4" fill="#0d1f17"/><circle cx="40" cy="28" r="4" fill="#0d1f17"/><path d="M24 44 Q32 36 40 44" stroke="#0d1f17" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M24 36 Q22 40 24 44" stroke="#6bb8ff" stroke-width="2" fill="none"/></svg><div class="quote">«Работы так и нет, видимо я сегодня буду дома....»</div><div class="author">Карина · 12 января</div></div>
+    <div class="tile"><div class="corner"></div><svg class="icon" viewBox="0 0 64 64"><rect x="14" y="18" width="36" height="28" rx="8" fill="#f5e6c8" stroke="#d4af37" stroke-width="2.5"/><path d="M20 26 L24 30 M44 26 L40 30 M20 38 L24 34 M44 38 L40 34" stroke="#d4af37" stroke-width="2.5" stroke-linecap="round"/></svg><div class="quote">«Мда, что не день, так новая проблема. То свет, то интернет»</div><div class="author">Карина · 12 января</div></div>
+    <div class="tile"><div class="corner"></div><svg class="icon" viewBox="0 0 64 64"><path d="M32 54 C14 40 10 26 20 18 C27 13 32 20 32 20 C32 20 37 13 44 18 C54 26 50 40 32 54 Z" fill="#8b1a2a"/><path d="M32 54 C50 40 54 26 44 18 C37 13 32 20 32 20 Z" fill="#8b5a2b" opacity=".5"/></svg><div class="quote">«Ну все как всегда, что не день, то поебень»</div><div class="author">Максим · 12 января</div></div>
+    <div class="tile"><div class="corner"></div><svg class="icon" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#2a6a4a"/><circle cx="24" cy="28" r="4" fill="#f5e6c8"/><circle cx="40" cy="28" r="4" fill="#f5e6c8"/><path d="M24 42 Q32 48 40 42" stroke="#f5e6c8" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg><div class="quote">«Капец тяжело... чувство, что я где-то жёстко проебался»</div><div class="author">Максим · 14 декабря</div></div>
+  </div>
+</div>
+
+<!-- 5. Быт -->
+<div class="slide theme-green">
+  <h2>Бытовая <span>битва</span></h2>
+  <div class="grid">
+    <div class="tile"><div class="corner"></div><svg class="icon" viewBox="0 0 64 64"><rect x="12" y="24" width="40" height="28" rx="8" fill="#f5e6c8" stroke="#d4af37" stroke-width="2.5"/><path d="M20 24 Q32 14 44 24" fill="#fff" stroke="#d4af37" stroke-width="2"/><circle cx="24" cy="38" r="3" fill="#8b1a2a"/><circle cx="40" cy="38" r="3" fill="#8b1a2a"/></svg><div class="quote">«Я нашла и поднос, и хлебницу... Взяла поднос. На вторую не хватает»</div><div class="author">Карина · 10 января</div></div>
+    <div class="tile"><div class="corner"></div><svg class="icon" viewBox="0 0 64 64"><rect x="12" y="18" width="40" height="32" rx="6" fill="#2a6a4a" stroke="#d4af37" stroke-width="2.5"/><path d="M12 28 H52" stroke="#d4af37" stroke-width="2.5"/><rect x="22" y="10" width="20" height="8" rx="3" fill="#d4af37"/></svg><div class="quote">«Только попробуй сказать, что у нас мало вещей»</div><div class="author">Максим · 10 января</div></div>
+    <div class="tile"><div class="corner"></div><svg class="icon" viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#f5e6c8"/><circle cx="24" cy="30" r="3" fill="#0d1f17"/><circle cx="40" cy="30" r="3" fill="#0d1f17"/><path d="M24 40 H40" stroke="#0d1f17" stroke-width="2.5" stroke-linecap="round"/></svg><div class="quote">«Мало»</div><div class="author">Карина · 10 января</div></div>
+    <div class="tile"><div class="corner"></div><svg class="icon" viewBox="0 0 64 64"><rect x="16" y="20" width="32" height="30" rx="8" fill="#8b1a2a" stroke="#d4af37" stroke-width="2.5"/><path d="M22 20 V14 M42 20 V14" stroke="#d4af37" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="36" r="6" fill="#f5e6c8"/></svg><div class="quote">«У нас даже нет удлинителей... Мы бедные»</div><div class="author">Карина · 23 октября</div></div>
+  </div>
+</div>
+
+<!-- 6. Цифры -->
+<div class="slide theme-mix">
+  <h2>Цифры <span>года</span></h2>
+  <div class="grid">
+    <div class="tile"><div class="corner"></div><div class="big">18</div><div class="label">пропущенных выплат</div><div class="quote">«то бишь 20 000 руб.... с 21 года то, 5 лет считай»</div><div class="author">Карина · 12 января</div></div>
+    <div class="tile"><div class="corner"></div><div class="big">273</div><div class="label">загадочное число</div><div class="quote">«273»</div><div class="author">Карина · 13 января</div></div>
+    <div class="tile"><div class="corner"></div><div class="big">3</div><div class="label">дизайна в Planner 5D</div><div class="quote">отправлены 3 и 7 января</div><div class="author">Карина</div></div>
+    <div class="tile"><div class="corner"></div><div class="big">15к</div><div class="label">на подарки</div><div class="quote">«Потратил 15к. Но будет 15»</div><div class="author">Максим · 14 декабря</div></div>
+  </div>
+</div>
+
+<!-- 7. Люди -->
+<div class="slide theme-bordo">
+  <h2>Люди и <span>чаты</span></h2>
+  <div class="grid">
+    <div class="tile"><div class="corner"></div><svg class="icon" viewBox="0 0 64 64"><path d="M32 8 L40 26 L58 28 L44 40 L48 58 L32 48 L16 58 L20 40 L6 28 L24 26 Z" fill="#d4af37" stroke="#f5e6c8" stroke-width="2"/><circle cx="28" cy="34" r="2" fill="#0d1f17"/><circle cx="36" cy="34" r="2" fill="#0d1f17"/><path d="M28 40 Q32 44 36 40" stroke="#0d1f17" stroke-width="1.5" fill="none"/></svg><div class="quote">«Ты где?» — «А ты найди меня)» — «Там шаман. И Мизулина»</div><div class="author">1 января</div></div>
+    <div class="tile"><div class="corner"></div><svg class="icon" viewBox="0 0 64 64"><rect x="14" y="20" width="36" height="32" rx="8" fill="#f5e6c8" stroke="#d4af37" stroke-width="2.5"/><circle cx="32" cy="36" r="6" fill="#8b1a2a"/><path d="M22 14 L26 20 M42 14 L38 20" stroke="#d4af37" stroke-width="2.5" stroke-linecap="round"/></svg><div class="quote">«Ты где?» — «Какаю»</div><div class="author">3 января</div></div>
+    <div class="tile"><div class="corner"></div><svg class="icon" viewBox="0 0 64 64"><rect x="10" y="24" width="44" height="28" rx="6" fill="#2a6a4a" stroke="#d4af37" stroke-width="2.5"/><path d="M10 34 H54" stroke="#d4af37" stroke-width="2.5"/><rect x="20" y="14" width="24" height="10" rx="4" fill="#d4af37"/></svg><div class="quote">«А ты дошел до ленты?» — «Да» — «Умничка ❤️»</div><div class="author">12 января</div></div>
+    <div class="tile"><div class="corner"></div><svg class="icon" viewBox="0 0 64 64"><circle cx="32" cy="22" r="14" fill="#f5e6c8"/><path d="M18 22 Q32 6 46 22" fill="#fff" stroke="#d4af37" stroke-width="2"/><circle cx="26" cy="22" r="2.5" fill="#0d1f17"/><circle cx="38" cy="22" r="2.5" fill="#0d1f17"/><path d="M26 30 Q32 34 38 30" stroke="#0d1f17" stroke-width="2" fill="none"/><path d="M20 44 Q32 38 44 44 L44 56 L20 56 Z" fill="#8b1a2a"/></svg><div class="quote">«Дед все выяснил про сантем»</div><div class="author">Карина · 13 января</div></div>
+  </div>
+</div>
+
+<!-- 8. Деньги -->
+<div class="slide theme-green">
+  <h2>Деньги и <span>траты</span></h2>
+  <div class="grid">
+    <div class="tile"><div class="corner"></div><svg class="icon" viewBox="0 0 64 64"><rect x="10" y="20" width="44" height="26" rx="6" fill="#f5e6c8" stroke="#d4af37" stroke-width="2.5"/><circle cx="32" cy="33" r="8" fill="#2a6a4a"/><text x="32" y="38" text-anchor="middle" font-size="12" font-weight="900" fill="#f5e6c8">₽</text></svg><div class="quote">«18 пропущенных выплат... 20 000 руб.... с 21 года то, 5 лет считай»</div><div class="author">Карина · январь</div></div>
+    <div class="tile"><div class="corner"></div><svg class="icon" viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#d4af37"/><circle cx="24" cy="30" r="3" fill="#0d1f17"/><circle cx="40" cy="30" r="3" fill="#0d1f17"/><path d="M24 40 Q32 46 40 40" stroke="#0d1f17" stroke-width="2" fill="none"/><path d="M20 16 Q16 10 10 14" stroke="#d4af37" stroke-width="2.5" fill="none"/></svg><div class="quote">«Ну правда если только их кто-то другой за меня не получал.... Мама например»</div><div class="author">Карина · январь</div></div>
+    <div class="tile"><div class="corner"></div><svg class="icon" viewBox="0 0 64 64"><rect x="14" y="18" width="36" height="32" rx="6" fill="#2a6a4a" stroke="#d4af37" stroke-width="2.5"/><rect x="20" y="26" width="24" height="6" rx="2" fill="#f5e6c8"/><rect x="20" y="36" width="16" height="6" rx="2" fill="#f5e6c8"/></svg><div class="quote">«Подключила к госуслугам счёт т-банка, чтоб туда приходило всё»</div><div class="author">Карина · январь</div></div>
+    <div class="tile"><div class="corner"></div><svg class="icon" viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#8b1a2a"/><circle cx="24" cy="28" r="4" fill="#f5e6c8"/><circle cx="40" cy="28" r="4" fill="#f5e6c8"/><path d="M22 42 Q32 34 42 42" stroke="#f5e6c8" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M24 40 Q20 44 24 48" stroke="#6bb8ff" stroke-width="2" fill="none"/></svg><div class="quote">«Ну начинается опять. Денег нет. Мы бомжи. Пойдем возьмём микрозайм на ресторан»</div><div class="author">Карина · 14 декабря</div></div>
+  </div>
+</div>
+
+<!-- 9. Уроки -->
+<div class="slide theme-mix">
+  <h2>Уроки <span>года</span></h2>
+  <div class="grid">
+    <div class="tile"><div class="corner"></div><svg class="icon" viewBox="0 0 64 64"><rect x="16" y="20" width="32" height="30" rx="8" fill="#2a6a4a" stroke="#d4af37" stroke-width="2.5"/><path d="M24 30 H40 M24 38 H36" stroke="#d4af37" stroke-width="2.5" stroke-linecap="round"/></svg><div class="quote">«Я вообще больше склоняюсь к тому, что это гастрит... Надо на диету»</div><div class="author">Карина · январь</div></div>
+    <div class="tile"><div class="corner"></div><svg class="icon" viewBox="0 0 64 64"><rect x="10" y="28" width="44" height="20" rx="8" fill="#8b1a2a" stroke="#d4af37" stroke-width="2.5"/><rect x="18" y="20" width="28" height="10" rx="5" fill="#f5e6c8" stroke="#d4af37" stroke-width="2"/><circle cx="32" cy="38" r="5" fill="#d4af37"/></svg><div class="quote">«Лежи. Не готовь. Я сам все сделаю»</div><div class="author">Максим · январь</div></div>
+    <div class="tile"><div class="corner"></div><svg class="icon" viewBox="0 0 64 64"><ellipse cx="32" cy="40" rx="18" ry="12" fill="#d4af37" stroke="#f5e6c8" stroke-width="2.5"/><path d="M14 38 Q32 26 50 38" fill="#f5e6c8" stroke="#d4af37" stroke-width="2"/><circle cx="24" cy="40" r="3" fill="#d4af37"/><circle cx="40" cy="40" r="3" fill="#d4af37"/></svg><div class="quote">«Но я хочу приготовить для тебя» — «Не надо. Иди лежи»</div><div class="author">диалог · январь</div></div>
+    <div class="tile"><div class="corner"></div><svg class="icon" viewBox="0 0 64 64"><circle cx="24" cy="32" r="12" fill="#2a6a4a"/><circle cx="44" cy="32" r="12" fill="#d4af37"/><rect x="28" y="16" width="8" height="6" rx="2" fill="#f5e6c8"/><circle cx="24" cy="32" r="4" fill="#f5e6c8"/><circle cx="44" cy="32" r="4" fill="#f5e6c8"/></svg><div class="quote">«Таблетку утром выпил?» — «Ага» — «Сейчас тоже выпей»</div><div class="author">22 октября</div></div>
+  </div>
+</div>
+
+<!-- 10. Ужас года (100 хуев) -->
+<div class="slide theme-red">
+  <div class="garland">
+    <svg viewBox="0 0 1000 80" preserveAspectRatio="none">
+      <path d="M0 20 Q250 70 500 20 T1000 20" fill="none" stroke="#8b1a2a" stroke-width="4"/>
+      <circle class="bulb" cx="80" cy="32" r="8" fill="#d4af37"/>
+      <circle class="bulb" cx="200" cy="48" r="8" fill="#f5e6c8"/>
+      <circle class="bulb" cx="320" cy="42" r="8" fill="#d4af37"/>
+      <circle class="bulb" cx="440" cy="30" r="8" fill="#f5e6c8"/>
+      <circle class="bulb" cx="560" cy="30" r="8" fill="#d4af37"/>
+      <circle class="bulb" cx="680" cy="42" r="8" fill="#f5e6c8"/>
+      <circle class="bulb" cx="800" cy="48" r="8" fill="#d4af37"/>
+      <circle class="bulb" cx="920" cy="32" r="8" fill="#f5e6c8"/>
+    </svg>
+  </div>
+  <h2>Ужас <span>года</span></h2>
+  <div style="max-width: 900px; text-align: center; position: relative;">
+    <div style="font-size: 8rem; line-height: 1; margin-bottom: 20px; filter: drop-shadow(0 6px 20px rgba(0,0,0,0.4)); animation: floatNum 3s ease-in-out infinite;">💯</div>
+    <div style="font-family: 'Playfair Display', serif; font-size: 2.6rem; font-weight: 900; color: #f5e6c8; line-height: 1.2; font-style: italic; margin-bottom: 20px;">
+      «Прям чтобы 100 хуев тебе в жопу»
+    </div>
+    <div style="font-size: 1.1rem; font-weight: 800; color: #d4af37; text-transform: uppercase; letter-spacing: 2px;">
+      Карина · 14 декабря · 15:48
+    </div>
+    <div style="margin-top: 30px; display: flex; justify-content: center; gap: 30px; font-size: 3rem;">
+      <span style="animation: floatChar 3s ease-in-out infinite;">💩</span>
+      <span style="animation: floatChar 3s ease-in-out infinite; animation-delay: .5s;">❤️</span>
+      <span style="animation: floatChar 3s ease-in-out infinite; animation-delay: 1s;">🔥</span>
+    </div>
+  </div>
+</div>
+
+<!-- 11. Финал -->
+<div class="slide theme-green title-slide">
+  <div class="garland">
+    <svg viewBox="0 0 1000 80" preserveAspectRatio="none">
+      <path d="M0 20 Q250 70 500 20 T1000 20" fill="none" stroke="#2a6a4a" stroke-width="4"/>
+      <circle class="bulb" cx="80" cy="32" r="8" fill="#d4af37"/>
+      <circle class="bulb" cx="200" cy="48" r="8" fill="#8b1a2a"/>
+      <circle class="bulb" cx="320" cy="42" r="8" fill="#d4af37"/>
+      <circle class="bulb" cx="440" cy="30" r="8" fill="#8b1a2a"/>
+      <circle class="bulb" cx="560" cy="30" r="8" fill="#d4af37"/>
+      <circle class="bulb" cx="680" cy="42" r="8" fill="#8b1a2a"/>
+      <circle class="bulb" cx="800" cy="48" r="8" fill="#d4af37"/>
+      <circle class="bulb" cx="920" cy="32" r="8" fill="#8b1a2a"/>
+    </svg>
+  </div>
+  <div class="ribbon"></div>
+  <div class="character char-1"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#f5e6c8"/><ellipse cx="36" cy="42" rx="8" ry="11" fill="#fff"/><ellipse cx="64" cy="42" rx="8" ry="11" fill="#fff"/><circle cx="36" cy="44" r="4" fill="#0d1f17"/><circle cx="64" cy="44" r="4" fill="#0d1f17"/><path d="M40 62 Q50 72 60 62" stroke="#0d1f17" stroke-width="4" fill="none" stroke-linecap="round"/></svg></div>
+  <div class="character char-2"><svg viewBox="0 0 100 100"><path d="M50 8 L60 38 L92 40 L68 58 L76 88 L50 70 L24 88 L32 58 L8 40 L40 38 Z" fill="#d4af37" stroke="#f5e6c8" stroke-width="3"/><circle cx="44" cy="46" r="3" fill="#0d1f17"/><circle cx="56" cy="46" r="3" fill="#0d1f17"/><path d="M44 58 Q50 63 56 58" stroke="#0d1f17" stroke-width="2" fill="none"/></svg></div>
+  <div class="character char-3"><svg viewBox="0 0 100 100"><path d="M50 90 C22 64 16 42 30 30 C40 22 50 32 50 32 C50 32 60 22 70 30 C84 42 78 64 50 90 Z" fill="#8b1a2a"/><circle cx="38" cy="44" r="5" fill="#fff" opacity=".5"/></svg></div>
+  <div class="character char-4"><svg viewBox="0 0 100 100"><path d="M50 10 L70 30 L70 80 Q70 90 60 90 L40 90 Q30 90 30 80 L30 30 Z" fill="#2a6a4a" stroke="#d4af37" stroke-width="2.5"/><path d="M40 50 H60 M40 65 H60 M40 80 H60" stroke="#f5e6c8" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="30" r="5" fill="#f5e6c8"/></svg></div>
+
+  <!-- GIF-котик -->
+  <div class="gif-cat">
+    <svg viewBox="0 0 120 120">
+      <path class="tail" d="M20 80 Q5 60 25 45" stroke="#d4af37" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <circle cx="60" cy="70" r="38" fill="#f5e6c8"/>
+      <path d="M32 42 L40 22 L50 38 Z" fill="#f5e6c8"/>
+      <path d="M88 42 L80 22 L70 38 Z" fill="#f5e6c8"/>
+      <ellipse class="eye" cx="46" cy="64" rx="6" ry="8" fill="#fff"/>
+      <ellipse class="eye" cx="74" cy="64" rx="6" ry="8" fill="#fff"/>
+      <circle cx="46" cy="66" r="3" fill="#0d1f17"/>
+      <circle cx="74" cy="66" r="3" fill="#0d1f17"/>
+      <path d="M54 78 Q60 84 66 78" stroke="#0d1f17" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M60 78 L60 82" stroke="#0d1f17" stroke-width="2"/>
+      <path class="paw" d="M90 55 Q110 45 108 65 Q100 75 90 65" fill="#f5e6c8"/>
+    </svg>
+  </div>
+
+  <h2>Дальше — только <span>лучше</span></h2>
+  <div class="grid">
+    <div class="tile"><div class="corner"></div><svg class="icon" viewBox="0 0 64 64"><path d="M32 56 C10 40 6 24 18 16 C26 10 32 18 32 18 C32 18 38 10 46 16 C58 24 54 40 32 56 Z" fill="#d4af37"/><circle cx="26" cy="30" r="2.5" fill="#fff"/><circle cx="38" cy="30" r="2.5" fill="#fff"/></svg><div class="quote">«Спасибо за поддержку))»</div><div class="author">Максим</div></div>
+    <div class="tile"><div class="corner"></div><svg class="icon" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#f5e6c8"/><circle cx="24" cy="28" r="4" fill="#0d1f17"/><circle cx="40" cy="28" r="4" fill="#0d1f17"/><path d="M24 42 Q32 50 40 42" stroke="#0d1f17" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg><div class="quote">«Ты у меня самый большой умничка ❤️😘»</div><div class="author">Карина</div></div>
+    <div class="tile"><div class="corner"></div><svg class="icon" viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#8b1a2a"/><circle cx="26" cy="30" r="3" fill="#f5e6c8"/><circle cx="38" cy="30" r="3" fill="#f5e6c8"/><path d="M24 40 Q32 46 40 40" stroke="#f5e6c8" stroke-width="2" fill="none"/><circle cx="20" cy="20" r="3" fill="#d4af37"/><circle cx="44" cy="18" r="2" fill="#d4af37"/></svg><div class="quote">Прогноз на 2027: интернет будет, свет будет, работа найдётся, а Карина всё так же будет пукать в кровати и называть тебя умничкой</div><div class="author">народный прогноз</div></div>
+    <div class="tile"><div class="corner"></div><svg class="icon" viewBox="0 0 64 64"><circle cx="32" cy="32" r="18" fill="#d4af37"/><path d="M32 14 V50 M14 32 H50 M20 20 L44 44 M44 20 L20 44" stroke="#f5e6c8" stroke-width="2.5" stroke-linecap="round"/></svg><div class="quote">«Люблю тебя моё солнышко ❤️»</div><div class="author">финальная фраза</div></div>
+  </div>
+</div>
+
+<div class="nav">
+  <button onclick="prev()">← Назад</button>
+  <button onclick="next()">Вперёд →</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  let idx = 0;
+  function show(i) { slides.forEach((s, n) => s.classList.toggle('active', n === i)); document.getElementById('current').textContent = i + 1; }
+  function next() { idx = (idx + 1) % slides.length; show(idx); }
+  function prev() { idx = (idx - 1 + slides.length) % slides.length; show(idx); }
+  document.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  let touchStartX = 0;
+  document.addEventListener('touchstart', e => touchStartX = e.touches[0].clientX);
+  document.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - touchStartX; if (dx > 50) prev(); if (dx < -50) next(); });
+
+  function toggleFormat() {
+    document.body.classList.toggle('stories');
+  }
+
+  function addSnow() {
+    document.querySelectorAll('.slide').forEach(slide => {
+      if (slide.querySelector('.snow')) return;
+      for (let i = 0; i < 14; i++) {
+        const s = document.createElement('div');
+        s.className = 'snow';
+        s.style.left = Math.random() * 100 + '%';
+        s.style.top = '-40px';
+        s.style.width = (8 + Math.random() * 14) + 'px';
+        s.style.height = s.style.width;
+        s.style.animationDuration = (6 + Math.random() * 8) + 's';
+        s.style.animationDelay = (Math.random() * 5) + 's';
+        s.innerHTML = '<svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M32 6 V58 M6 32 H58 M14 14 L50 50 M50 14 L14 50" stroke="#f5e6c8" stroke-width="4" stroke-linecap="round"/></svg>';
+        slide.appendChild(s);
+      }
+    });
+  }
+  addSnow();
+
+  function addStars() {
+    document.querySelectorAll('.slide').forEach(slide => {
+      if (slide.querySelector('.star')) return;
+      for (let i = 0; i < 8; i++) {
+        const s = document.createElement('div');
+        s.className = 'star';
+        s.style.left = Math.random() * 100 + '%';
+        s.style.top = Math.random() * 100 + '%';
+        s.style.width = (10 + Math.random() * 16) + 'px';
+        s.style.height = s.style.width;
+        s.style.animationDelay = (Math.random() * 2) + 's';
+        s.innerHTML = '<svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M32 4 L38 26 L60 32 L38 38 L32 60 L26 38 L4 32 L26 26 Z" fill="#d4af37"/></svg>';
+        slide.appendChild(s);
+      }
+    });
+  }
+  addStars();
+</script>
+</body>
+</html>
